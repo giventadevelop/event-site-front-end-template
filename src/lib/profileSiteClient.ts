@@ -6,6 +6,7 @@ import type {
   ProfileAffiliationDTO,
   ProfileMediaAssetDTO,
   ProfileProjectDTO,
+  ProfileStatDTO,
   ProfileOutcomeMetric,
 } from '@/types/profileSite';
 
@@ -66,6 +67,39 @@ export function fetchMediaAssetsClient() {
 
 export function fetchProjectsClient() {
   return fetchProfileProxyList<ProfileProjectDTO>('profile-projects');
+}
+
+export function fetchStatsClient() {
+  return fetchProfileProxyList<ProfileStatDTO>('profile-stats');
+}
+
+/** Album card data for the portfolio strip */
+export interface PortfolioAlbum {
+  id: number;
+  title: string;
+  description?: string;
+  coverImageUrl?: string;
+  albumYear?: number | null;
+}
+
+/** Public albums the owner marked as featured (gallery_album.is_featured), in display order. */
+export async function fetchFeaturedAlbumsClient(): Promise<PortfolioAlbum[]> {
+  const params = new URLSearchParams({
+    'isFeatured.equals': 'true',
+    'isPublic.equals': 'true',
+    sort: 'displayOrder,asc',
+    size: '12',
+  });
+  try {
+    const res = await fetch(`/api/proxy/gallery-albums?${params}`, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const rows = parseProfileSiteListResponse<PortfolioAlbum & { isFeatured?: boolean; isPublic?: boolean }>(await res.json());
+    // Safety net if the backend ignores an unknown filter
+    return rows.filter((a) => a.isFeatured === true && a.isPublic !== false);
+  } catch (error) {
+    console.error('[fetchFeaturedAlbumsClient]', error);
+    return [];
+  }
 }
 
 const TALK_MEDIA_KINDS = new Set(['VIDEO', 'PODCAST', 'PRESS']);

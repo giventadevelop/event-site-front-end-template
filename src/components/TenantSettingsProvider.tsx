@@ -38,6 +38,8 @@ interface TenantSettingsContextType {
   showProfileDownloads: boolean;
   showProfileContact: boolean;
   showProfileProjects: boolean;
+  showProfilePortfolio: boolean;
+  showProfileStats: boolean;
   // Header menu visibility (null-safe defaults applied)
   showHeaderHome: boolean;
   showHeaderAbout: boolean;
@@ -81,6 +83,8 @@ const TenantSettingsContext = React.createContext<TenantSettingsContextType>({
   showProfileDownloads: false,
   showProfileContact: false,
   showProfileProjects: false,
+  showProfilePortfolio: false,
+  showProfileStats: false,
   showHeaderHome: true,
   showHeaderAbout: true,
   showHeaderEvents: true,
@@ -326,6 +330,8 @@ export const TenantSettingsProvider: React.FC<TenantSettingsProviderProps> = ({ 
   const showProfileDownloads = settings?.showProfileMediaDownloadsSection ?? false;
   const showProfileContact = settings?.showProfileContactSection ?? false;
   const showProfileProjects = settings?.showProfileProjectsSection ?? false;
+  const showProfilePortfolio = settings?.showProfilePortfolioSection ?? false;
+  const showProfileStats = settings?.showProfileStatsSection ?? false;
   // Header menu: legacy items default ON; news/downloads/links default OFF
   const showHeaderHome = settings?.showHeaderHome ?? true;
   const showHeaderAbout = settings?.showHeaderAbout ?? true;
@@ -361,6 +367,8 @@ export const TenantSettingsProvider: React.FC<TenantSettingsProviderProps> = ({ 
     showProfileDownloads,
     showProfileContact,
     showProfileProjects,
+    showProfilePortfolio,
+    showProfileStats,
     showHeaderHome,
     showHeaderAbout,
     showHeaderEvents,

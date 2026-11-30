@@ -71,6 +71,13 @@ export interface ProfileAchievementDTO {
   description?: string;
   achievementDate?: string;
   category?: ProfileAchievementCategory;
+  /** Shared achievement_category row (medal, title, record...) */
+  achievementCategoryId?: number | null;
+  /** Competition, league, or exhibition */
+  competitionName?: string;
+  /** Short result such as Gold, 1st, Finalist, 10.21 s */
+  resultLabel?: string;
+  location?: string;
   issuer?: string;
   url?: string;
   /** Badge, certificate, or photo URL (varchar 1024 in DB) */
@@ -127,6 +134,26 @@ export interface ProfileProjectDTO {
   /** JSON object or array of metric labels/values, e.g. [{"label":"Users","value":"10k"}] */
   outcomeMetricsJson?: string;
   projectUrl?: string;
+  clientName?: string;
+  projectDate?: string;
+  /** gallery_album holding this project's photos */
+  galleryAlbumId?: number | null;
+  displayOrder?: number;
+  isFeatured?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/** Season or career number on a personal profile site (athlete pack), table profile_stat */
+export interface ProfileStatDTO {
+  id?: number | null;
+  tenantId: string;
+  publicProfileId: number;
+  sportsCategoryId?: number | null;
+  /** e.g. 2025-26 or Career */
+  seasonLabel?: string;
+  statLabel: string;
+  statValue: string;
   displayOrder?: number;
   isFeatured?: boolean;
   createdAt?: string;

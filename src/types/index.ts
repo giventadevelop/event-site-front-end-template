@@ -325,6 +325,8 @@ export interface GalleryAlbumDTO {
   description?: string;
   coverImageUrl?: string;
   isPublic?: boolean;
+  /** Shown in the personal profile portfolio strip */
+  isFeatured?: boolean;
   displayOrder?: number;
   albumYear?: number | null;
   galleryCategoryId?: number | null;
@@ -757,6 +759,10 @@ export interface TenantSettingsDTO {
   showProfileMediaDownloadsSection?: boolean;
   showProfileContactSection?: boolean;
   showProfileProjectsSection?: boolean;
+  /** Homepage strip of featured gallery albums (photographer / artist packs) */
+  showProfilePortfolioSection?: boolean;
+  /** Homepage season and career numbers (athlete pack) */
+  showProfileStatsSection?: boolean;
   // Header menu visibility (null = app default: legacy items ON; news/downloads/links OFF)
   showHeaderHome?: boolean | null;
   showHeaderAbout?: boolean | null;

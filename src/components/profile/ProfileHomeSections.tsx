@@ -15,6 +15,9 @@ import {
   fetchAffiliationsClient,
   fetchMediaAssetsClient,
   fetchProjectsClient,
+  fetchStatsClient,
+  fetchFeaturedAlbumsClient,
+  type PortfolioAlbum,
   isTalksMediaAsset,
   isDownloadDocumentAsset,
   parseOutcomeMetrics,
@@ -26,6 +29,7 @@ import type {
   ProfileAffiliationDTO,
   ProfileMediaAssetDTO,
   ProfileProjectDTO,
+  ProfileStatDTO,
 } from '@/types/profileSite';
 
 export function ProfileHeroSection({ profile }: { profile: PublicProfileDTO }) {
@@ -180,6 +184,11 @@ export function ProfileProjectsSection({ projects }: { projects: ProfileProjectD
                 <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-heading font-semibold text-lg mb-1">{p.title}</h3>
                   {p.role && <p className="text-sm text-primary mb-2">{p.role}</p>}
+                  {(p.clientName || p.projectDate) && (
+                    <p className="text-xs text-muted-foreground mb-2">
+                      {[p.clientName, p.projectDate ? formatProfileDate(p.projectDate) : null].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
                   {p.summary && <p className="font-body text-sm text-muted-foreground line-clamp-3 mb-4">{p.summary}</p>}
                   {metrics.length > 0 && (
                     <dl className="grid grid-cols-2 gap-3 mb-4">
@@ -190,6 +199,11 @@ export function ProfileProjectsSection({ projects }: { projects: ProfileProjectD
                         </div>
                       ))}
                     </dl>
+                  )}
+                  {p.galleryAlbumId != null && (
+                    <Link href="/gallery" className="text-sm text-primary font-semibold mt-auto hover:underline">
+                      View photos →
+                    </Link>
                   )}
                   {p.projectUrl?.trim() && (
                     <a
@@ -230,7 +244,19 @@ export function ProfileAchievementsSection({ items }: { items: ProfileAchievemen
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-start gap-4">
                     <div>
-                      <h3 className="font-heading font-semibold text-lg">{a.title}</h3>
+                      <h3 className="font-heading font-semibold text-lg">
+                        {a.title}
+                        {a.resultLabel && (
+                          <span className="ml-2 inline-block rounded-full bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5 align-middle">
+                            {a.resultLabel}
+                          </span>
+                        )}
+                      </h3>
+                      {(a.competitionName || a.location) && (
+                        <p className="text-sm text-muted-foreground">
+                          {[a.competitionName, a.location].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
                       {a.issuer && <p className="text-sm text-muted-foreground">{a.issuer}</p>}
                     </div>
                     {a.achievementDate && (
@@ -529,6 +555,74 @@ export function ProfileAboutSection({ profile }: { profile: PublicProfileDTO }) 
   );
 }
 
+/** Season and career numbers (athlete pack). Featured rows first, at most 8 tiles. */
+export function ProfileStatsSection({ stats }: { stats: ProfileStatDTO[] }) {
+  if (stats.length === 0) return null;
+  const featured = stats.filter((s) => s.isFeatured);
+  const display = (featured.length > 0 ? featured : stats).slice(0, 8);
+  return (
+    <section id="profile-stats" className="py-16 bg-background">
+      <HomeSectionRail eyebrow="Stats" containerClassName="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <HomeSectionTitle className="text-3xl font-heading font-semibold text-center mb-10">By the numbers</HomeSectionTitle>
+        <dl className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {display.map((s) => (
+            <div key={s.id} className="bg-card rounded-lg sacred-shadow p-5 text-center">
+              <dd className="font-heading text-3xl font-bold text-primary">{s.statValue}</dd>
+              <dt className="font-caption text-sm text-foreground mt-1">{s.statLabel}</dt>
+              {s.seasonLabel && <p className="text-xs text-muted-foreground mt-1">{s.seasonLabel}</p>}
+            </div>
+          ))}
+        </dl>
+      </HomeSectionRail>
+    </section>
+  );
+}
+
+/** Featured gallery albums as a portfolio grid (photographer / artist packs). */
+export function ProfilePortfolioSection({ albums }: { albums: PortfolioAlbum[] }) {
+  if (albums.length === 0) return null;
+  return (
+    <section id="profile-portfolio" className="py-16 bg-muted">
+      <HomeSectionRail eyebrow="Portfolio" containerClassName="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <HomeSectionTitle className="text-3xl font-heading font-semibold text-center mb-10">Selected work</HomeSectionTitle>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {albums.map((a) => (
+            <Link
+              key={a.id}
+              href="/gallery"
+              className="group bg-card rounded-lg sacred-shadow overflow-hidden flex flex-col"
+            >
+              <div className="relative w-full aspect-[4/3] bg-muted">
+                {a.coverImageUrl && (
+                  <Image
+                    src={a.coverImageUrl}
+                    alt={a.title}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    unoptimized
+                  />
+                )}
+              </div>
+              <div className="p-4">
+                <h3 className="font-heading font-semibold text-lg">{a.title}</h3>
+                {a.albumYear && <p className="text-xs text-muted-foreground">{a.albumYear}</p>}
+                {a.description && (
+                  <p className="font-body text-sm text-muted-foreground line-clamp-2 mt-1">{a.description}</p>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+        <p className="text-center mt-8">
+          <Link href="/gallery" className="text-primary font-semibold hover:underline">
+            Full gallery →
+          </Link>
+        </p>
+      </HomeSectionRail>
+    </section>
+  );
+}
+
 export default function ProfileHomeSections() {
   const {
     showProfileHero,
@@ -538,6 +632,8 @@ export default function ProfileHomeSections() {
     showProfileDownloads,
     showProfileContact,
     showProfileProjects,
+    showProfilePortfolio,
+    showProfileStats,
     loading: settingsLoading,
   } = useTenantSettings();
 
@@ -547,6 +643,8 @@ export default function ProfileHomeSections() {
   const [affiliations, setAffiliations] = useState<ProfileAffiliationDTO[]>([]);
   const [assets, setAssets] = useState<ProfileMediaAssetDTO[]>([]);
   const [projects, setProjects] = useState<ProfileProjectDTO[]>([]);
+  const [stats, setStats] = useState<ProfileStatDTO[]>([]);
+  const [portfolio, setPortfolio] = useState<PortfolioAlbum[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -556,13 +654,15 @@ export default function ProfileHomeSections() {
       try {
         const needProfile = showProfileHero || showProfileContact;
         const needAchievementsOrTalks = showProfileAchievements || showProfileDownloads;
-        const [p, w, a, af, m, proj] = await Promise.all([
+        const [p, w, a, af, m, proj, st, pf] = await Promise.all([
           needProfile ? fetchPublishedPublicProfileClient() : Promise.resolve(null),
           showProfileWritings ? fetchPublishedWritingsClient() : Promise.resolve([]),
           needAchievementsOrTalks ? fetchAchievementsClient() : Promise.resolve([]),
           showProfileAffiliations ? fetchAffiliationsClient() : Promise.resolve([]),
           showProfileDownloads || showProfileAchievements ? fetchMediaAssetsClient() : Promise.resolve([]),
           showProfileProjects ? fetchProjectsClient() : Promise.resolve([]),
+          showProfileStats ? fetchStatsClient() : Promise.resolve([]),
+          showProfilePortfolio ? fetchFeaturedAlbumsClient() : Promise.resolve([]),
         ]);
         if (!cancelled) {
           setProfile(p);
@@ -571,6 +671,8 @@ export default function ProfileHomeSections() {
           setAffiliations(af);
           setAssets(m);
           setProjects(proj);
+          setStats(st);
+          setPortfolio(pf);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -587,10 +689,20 @@ export default function ProfileHomeSections() {
     showProfileDownloads,
     showProfileContact,
     showProfileProjects,
+    showProfilePortfolio,
+    showProfileStats,
   ]);
 
   if (settingsLoading || loading) return null;
-  if (!profile && writings.length === 0 && achievements.length === 0 && projects.length === 0) return null;
+  if (
+    !profile &&
+    writings.length === 0 &&
+    achievements.length === 0 &&
+    projects.length === 0 &&
+    stats.length === 0 &&
+    portfolio.length === 0
+  )
+    return null;
 
   const speaking = achievements.filter((a) => a.category === 'SPEAKING');
   const talksMedia = assets.filter(isTalksMediaAsset);
@@ -599,6 +711,8 @@ export default function ProfileHomeSections() {
     <>
       {showProfileHero && profile && <ProfileHeroSection profile={profile} />}
       {profile && <ProfileAboutSection profile={profile} />}
+      {showProfileStats && <ProfileStatsSection stats={stats} />}
+      {showProfilePortfolio && <ProfilePortfolioSection albums={portfolio} />}
       {showProfileWritings && <ProfileWritingsSection writings={writings} />}
       {showProfileProjects && <ProfileProjectsSection projects={projects} />}
       {(showProfileAchievements || showProfileDownloads) && (

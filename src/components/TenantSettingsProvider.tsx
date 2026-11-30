@@ -40,6 +40,7 @@ interface TenantSettingsContextType {
   showProfileProjects: boolean;
   showProfilePortfolio: boolean;
   showProfileStats: boolean;
+  showProfileBooking: boolean;
   // Header menu visibility (null-safe defaults applied)
   showHeaderHome: boolean;
   showHeaderAbout: boolean;
@@ -51,6 +52,7 @@ interface TenantSettingsContextType {
   showHeaderNews: boolean;
   showHeaderDownloads: boolean;
   showHeaderLinks: boolean;
+  showHeaderBooking: boolean;
   /** When true and publisher ID is set, public pages may render AdSense regions */
   showGoogleAdsense: boolean;
   adsensePublisherId: string | null;
@@ -85,6 +87,7 @@ const TenantSettingsContext = React.createContext<TenantSettingsContextType>({
   showProfileProjects: false,
   showProfilePortfolio: false,
   showProfileStats: false,
+  showProfileBooking: false,
   showHeaderHome: true,
   showHeaderAbout: true,
   showHeaderEvents: true,
@@ -95,6 +98,7 @@ const TenantSettingsContext = React.createContext<TenantSettingsContextType>({
   showHeaderNews: false,
   showHeaderDownloads: false,
   showHeaderLinks: false,
+  showHeaderBooking: false,
   showGoogleAdsense: false,
   adsensePublisherId: null,
   adsensePlacements: {},
@@ -332,6 +336,7 @@ export const TenantSettingsProvider: React.FC<TenantSettingsProviderProps> = ({ 
   const showProfileProjects = settings?.showProfileProjectsSection ?? false;
   const showProfilePortfolio = settings?.showProfilePortfolioSection ?? false;
   const showProfileStats = settings?.showProfileStatsSection ?? false;
+  const showProfileBooking = settings?.showProfileBookingSection ?? false;
   // Header menu: legacy items default ON; news/downloads/links default OFF
   const showHeaderHome = settings?.showHeaderHome ?? true;
   const showHeaderAbout = settings?.showHeaderAbout ?? true;
@@ -343,6 +348,7 @@ export const TenantSettingsProvider: React.FC<TenantSettingsProviderProps> = ({ 
   const showHeaderNews = settings?.showHeaderNews ?? false;
   const showHeaderDownloads = settings?.showHeaderDownloads ?? false;
   const showHeaderLinks = settings?.showHeaderLinks ?? false;
+  const showHeaderBooking = settings?.showHeaderBooking ?? false;
   const showGoogleAdsense =
     settings?.enableGoogleAdsense === true && Boolean(settings?.googleAdsensePublisherId?.trim());
   const adsensePublisherId = settings?.googleAdsensePublisherId?.trim() || null;
@@ -369,6 +375,7 @@ export const TenantSettingsProvider: React.FC<TenantSettingsProviderProps> = ({ 
     showProfileProjects,
     showProfilePortfolio,
     showProfileStats,
+    showProfileBooking,
     showHeaderHome,
     showHeaderAbout,
     showHeaderEvents,
@@ -379,6 +386,7 @@ export const TenantSettingsProvider: React.FC<TenantSettingsProviderProps> = ({ 
     showHeaderNews,
     showHeaderDownloads,
     showHeaderLinks,
+    showHeaderBooking,
     showGoogleAdsense,
     adsensePublisherId,
     adsensePlacements,

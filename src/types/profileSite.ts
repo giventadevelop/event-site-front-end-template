@@ -31,6 +31,10 @@ export interface PublicProfileDTO {
   contactFormEnabled?: boolean;
   /** Calendly / booking page URL for collaboration CTA */
   bookingUrl?: string;
+  /** Who hosts bookingUrl: CALENDLY, CAL_COM, GOOGLE, MICROSOFT, OTHER; null is a plain link */
+  bookingProvider?: string | null;
+  /** BUTTON, INLINE or POPUP */
+  bookingDisplayMode?: string | null;
   linkedinUrl?: string;
   twitterUrl?: string;
   facebookUrl?: string;

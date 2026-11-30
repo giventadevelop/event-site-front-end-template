@@ -75,6 +75,12 @@ const navItemCatalog = [
     active: false,
   },
   {
+    key: 'book' as const,
+    name: 'Book',
+    href: '/#book',
+    active: false,
+  },
+  {
     key: 'contact' as const,
     name: 'Contact',
     href: '/#contact',
@@ -698,6 +704,7 @@ export default function Header({ hideMenuItems = false, variant = 'charity', isT
     showHeaderNews,
     showHeaderDownloads,
     showHeaderLinks,
+    showHeaderBooking,
     loading: settingsLoading,
   } = useTenantSettings();
   const mounted = useMounted();
@@ -1072,6 +1079,7 @@ export default function Header({ hideMenuItems = false, variant = 'charity', isT
     news: showHeaderNews,
     downloads: showHeaderDownloads,
     links: showHeaderLinks,
+    book: showHeaderBooking,
     contact: showHeaderContact,
   };
 

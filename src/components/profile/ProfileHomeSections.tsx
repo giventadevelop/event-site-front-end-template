@@ -7,6 +7,7 @@ import { useTenantSettings } from '@/components/TenantSettingsProvider';
 import { HomeSectionRail } from '@/components/HomeSectionRail';
 import { HomeSectionTitle } from '@/components/HomeSectionTitle';
 import { ProfileWritingCard } from '@/components/profile/ProfileWritingViews';
+import ProfileBookingSection from '@/components/profile/ProfileBookingSection';
 import { formatProfileDate } from '@/lib/profileSitePaths';
 import {
   fetchPublishedPublicProfileClient,
@@ -32,7 +33,7 @@ import type {
   ProfileStatDTO,
 } from '@/types/profileSite';
 
-export function ProfileHeroSection({ profile }: { profile: PublicProfileDTO }) {
+export function ProfileHeroSection({ profile, bookOnPage = false }: { profile: PublicProfileDTO; bookOnPage?: boolean }) {
   return (
     <section className="relative py-20 bg-gradient-to-br from-background via-muted to-background overflow-hidden">
       {profile.coverImageUrl && (
@@ -63,9 +64,9 @@ export function ProfileHeroSection({ profile }: { profile: PublicProfileDTO }) {
             )}
             {profile.bookingUrl?.trim() && (
               <a
-                href={profile.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={bookOnPage ? '#book' : profile.bookingUrl}
+                target={bookOnPage ? undefined : '_blank'}
+                rel={bookOnPage ? undefined : 'noopener noreferrer'}
                 className="px-6 py-3 bg-accent text-accent-foreground rounded-sacred font-semibold reverent-hover"
               >
                 Book a call
@@ -634,6 +635,7 @@ export default function ProfileHomeSections() {
     showProfileProjects,
     showProfilePortfolio,
     showProfileStats,
+    showProfileBooking,
     loading: settingsLoading,
   } = useTenantSettings();
 
@@ -652,7 +654,7 @@ export default function ProfileHomeSections() {
     async function load() {
       setLoading(true);
       try {
-        const needProfile = showProfileHero || showProfileContact;
+        const needProfile = showProfileHero || showProfileContact || showProfileBooking;
         const needAchievementsOrTalks = showProfileAchievements || showProfileDownloads;
         const [p, w, a, af, m, proj, st, pf] = await Promise.all([
           needProfile ? fetchPublishedPublicProfileClient() : Promise.resolve(null),
@@ -691,6 +693,7 @@ export default function ProfileHomeSections() {
     showProfileProjects,
     showProfilePortfolio,
     showProfileStats,
+    showProfileBooking,
   ]);
 
   if (settingsLoading || loading) return null;
@@ -709,12 +712,13 @@ export default function ProfileHomeSections() {
 
   return (
     <>
-      {showProfileHero && profile && <ProfileHeroSection profile={profile} />}
+      {showProfileHero && profile && <ProfileHeroSection profile={profile} bookOnPage={showProfileBooking} />}
       {profile && <ProfileAboutSection profile={profile} />}
       {showProfileStats && <ProfileStatsSection stats={stats} />}
       {showProfilePortfolio && <ProfilePortfolioSection albums={portfolio} />}
       {showProfileWritings && <ProfileWritingsSection writings={writings} />}
       {showProfileProjects && <ProfileProjectsSection projects={projects} />}
+      {showProfileBooking && profile && <ProfileBookingSection profile={profile} />}
       {(showProfileAchievements || showProfileDownloads) && (
         <ProfileTalksSection speaking={speaking} media={talksMedia} />
       )}

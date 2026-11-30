@@ -763,6 +763,8 @@ export interface TenantSettingsDTO {
   showProfilePortfolioSection?: boolean;
   /** Homepage season and career numbers (athlete pack) */
   showProfileStatsSection?: boolean;
+  /** Homepage Book an appointment section (owner's Calendly etc.) */
+  showProfileBookingSection?: boolean;
   // Header menu visibility (null = app default: legacy items ON; news/downloads/links OFF)
   showHeaderHome?: boolean | null;
   showHeaderAbout?: boolean | null;
@@ -774,6 +776,7 @@ export interface TenantSettingsDTO {
   showHeaderNews?: boolean | null;
   showHeaderDownloads?: boolean | null;
   showHeaderLinks?: boolean | null;
+  showHeaderBooking?: boolean | null;
   // Gas station COO module (GAS_STATION site type)
   /** Master on/off for the gas station admin module for this tenant */
   enableGasStationModule?: boolean;

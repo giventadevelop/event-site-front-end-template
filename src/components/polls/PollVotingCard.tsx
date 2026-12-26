@@ -164,8 +164,13 @@ export function PollVotingCard({ poll, options, userId, onVoteSubmitted }: PollV
 
   const redirectToSuccessPage = () => {
     // Redirect to success page with poll information
-    const successUrl = `/polls/vote-success?pollTitle=${encodeURIComponent(poll.title || 'this poll')}&pollId=${poll.id}`;
-    router.push(successUrl);
+    const params = new URLSearchParams({
+      pollTitle: poll.title || 'this poll',
+      pollId: String(poll.id),
+    });
+    const slug = typeof poll.slug === 'string' ? poll.slug.trim() : '';
+    if (slug) params.set('pollSlug', slug);
+    router.push(`/polls/vote-success?${params.toString()}`);
   };
 
   const handleSubmitVote = async () => {

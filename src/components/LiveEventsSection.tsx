@@ -139,17 +139,23 @@ const LiveEventsSection: React.FC = () => {
                     <div className="relative z-10 pt-2 flex flex-col sm:flex-row gap-2 flex-shrink-0">
                       <Link
                         href={`/events/${liveEvent.event.id}`}
-                        className="flex-1 flex-shrink-0 h-9 rounded-lg bg-green-100 hover:bg-green-200 flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 min-w-0"
-                        title="View Event Details"
-                        aria-label="View Event Details"
+                        className="flex h-9 min-w-0 flex-1 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-green-700 px-3 text-white shadow-sm transition-all duration-300 hover:scale-105 hover:bg-green-800"
+                        title={`View ${liveEvent.event.title}`}
+                        aria-label={`View ${liveEvent.event.title}`}
                       >
-                        <div className="flex-shrink-0 w-6 h-6 rounded bg-green-200 flex items-center justify-center">
-                          <svg className="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                          </svg>
-                        </div>
-                        <span className="text-xs font-semibold text-green-700 truncate">View</span>
+                        <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span className="truncate text-xs font-semibold">View event</span>
+                      </Link>
+                      <Link
+                        href="/events"
+                        className="flex h-9 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-3 text-white shadow-sm transition-all duration-300 hover:scale-105 hover:bg-indigo-700"
+                        title="All events"
+                        aria-label="All events"
+                      >
+                        <span className="text-xs font-semibold">All events</span>
                       </Link>
                       {(() => {
                         const currentDate = new Date();
@@ -172,16 +178,14 @@ const LiveEventsSection: React.FC = () => {
                             href={calendarLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-shrink-0 h-9 rounded-lg bg-orange-100 hover:bg-orange-200 flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 px-3"
+                            className="flex h-9 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-orange-600 px-3 text-white shadow-sm transition-all duration-300 hover:scale-105 hover:bg-orange-700"
                             title="Add to Calendar"
                             aria-label="Add to Calendar"
                           >
-                            <div className="flex-shrink-0 w-6 h-6 rounded bg-orange-200 flex items-center justify-center">
-                              <svg className="w-3.5 h-3.5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                              </svg>
-                            </div>
-                            <span className="text-xs font-semibold text-orange-700">Calendar</span>
+                            <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span className="text-xs font-semibold">Calendar</span>
                           </a>
                         );
                       })()}

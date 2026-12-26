@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Search, Users, Clock, MessageSquare } from 'lucide-react';
 import type { EventPollDTO, EventPollOptionDTO } from '@/types';
 import { fetchEventPollsServer, fetchEventPollOptionsServer } from '@/app/admin/polls/ApiServerActions';
+import { ShareButton } from '@/components/ShareButton';
+import { pollPath } from '@/lib/polls/links';
 
 interface PollListProps {
   eventId?: number;
@@ -319,7 +321,7 @@ export function PollList({ eventId, userId, onPollSelect }: PollListProps) {
                       </button>
                       
                       <Link
-                        href={`/polls/${poll.id}`}
+                        href={pollPath(poll)}
                         className="flex-shrink-0 h-14 rounded-xl bg-green-100 hover:bg-green-200 flex items-center justify-center gap-0 sm:gap-3 transition-all duration-300 hover:scale-105 px-6"
                         title="View Full Page"
                         aria-label="View Full Page"
@@ -332,6 +334,14 @@ export function PollList({ eventId, userId, onPollSelect }: PollListProps) {
                         </div>
                         <span className="font-semibold text-green-700 hidden sm:inline">Full Page</span>
                       </Link>
+
+                      {poll.id != null && (
+                        <ShareButton
+                          url={pollPath(poll)}
+                          title={poll.title || 'Poll'}
+                          text={poll.description || poll.title || 'Share your vote on this poll.'}
+                        />
+                      )}
                     </div>
                   </div>
                 </CardContent>

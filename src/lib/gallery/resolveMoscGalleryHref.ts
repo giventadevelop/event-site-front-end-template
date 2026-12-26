@@ -12,7 +12,9 @@ const TITLE_TO_STATIC_SLUG: Record<string, string> = {
 
 /**
  * Resolve MOSC redesign gallery href for a DB album.
- * Prefers `description` marker from migration import (`static_slug=russia-visit`).
+ * Prefers `description` marker from migration import (`static_slug=russia-visit`),
+ * then known title maps. Readable `album.slug` alone does not imply a static MOSC
+ * page exists — main-gallery deep links use `/gallery?album=` via albumPath.
  */
 export function resolveMoscGalleryAlbumHref(album: GalleryAlbumDTO): string | undefined {
   const description = album.description?.trim();

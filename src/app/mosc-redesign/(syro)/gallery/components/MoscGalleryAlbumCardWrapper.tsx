@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { MoscGalleryAlbumCard } from '@/components/gallery/MoscGalleryAlbumCard';
 import { AlbumMediaSlideshow } from '@/app/gallery/components/AlbumMediaSlideshow';
 import { resolveMoscGalleryAlbumHref } from '@/lib/gallery/resolveMoscGalleryHref';
+import { albumPath } from '@/lib/gallery/albumPath';
 import { isYoutubeGalleryMedia } from '@/lib/gallery/youtubeMedia';
 import type { GalleryAlbumWithMedia } from '@/types';
 
@@ -29,6 +30,7 @@ export function MoscGalleryAlbumCardWrapper({
     album.coverImageUrl || media.find((m) => m.fileUrl && !isYoutubeGalleryMedia(m))?.fileUrl;
   const href = resolveMoscGalleryAlbumHref(album);
   const useSlideshow = !href && media.length > 0;
+  const shareUrl = href || albumPath(album);
 
   return (
     <>
@@ -47,6 +49,8 @@ export function MoscGalleryAlbumCardWrapper({
         viewDisabled={!href && media.length === 0}
         variant="mosc-redesign"
         gradientIndex={gradientIndex}
+        shareUrl={shareUrl}
+        shareText={album.title || 'Gallery album'}
       />
 
       {showSlideshow && (

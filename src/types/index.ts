@@ -322,6 +322,8 @@ export interface GalleryAlbumDTO {
   id?: number;
   tenantId?: string;
   title: string;
+  /** Readable share-link slug: public URL /gallery?album={slug}. Unique per tenant; blank = generated from the title on save. */
+  slug?: string;
   description?: string;
   coverImageUrl?: string;
   isPublic?: boolean;
@@ -496,6 +498,8 @@ export interface EventPollDTO {
   id?: number;
   tenantId?: string;
   title: string;
+  /** Readable share-link slug: public URL /polls/{slug}. Unique per tenant; blank = generated from the title on save. */
+  slug?: string;
   description?: string;
   isActive?: boolean;
   startDate: string;

@@ -6,6 +6,8 @@ import { RealTimePollResults } from '@/components/polls/RealTimePollResults';
 import { PollComments } from '@/components/polls/PollComments';
 import { PollStatusIndicator } from '@/components/polls/PollStatusIndicator';
 import { PollAnalyticsDashboard } from '@/components/polls/PollAnalyticsDashboard';
+import { ShareButton } from '@/components/ShareButton';
+import { pollPath } from '@/lib/polls/links';
 import type { EventPollDTO, EventPollOptionDTO } from '@/types';
 
 interface PollDetailsPageProps {
@@ -55,9 +57,18 @@ export function PollDetailsPage({ poll, options, userId }: PollDetailsPageProps)
             <span className="font-semibold text-indigo-700 hidden sm:inline">Back to Polls</span>
           </button>
           
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2 text-center sm:text-left">
-            {poll.title}
-          </h1>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-2">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 text-center sm:text-left">
+              {poll.title}
+            </h1>
+            {poll.id != null && (
+              <ShareButton
+                url={pollPath(poll)}
+                title={poll.title || 'Poll'}
+                text={poll.description || poll.title || 'Share your vote on this poll.'}
+              />
+            )}
+          </div>
           {poll.description && (
             <p className="text-xs sm:text-sm text-gray-600 text-center sm:text-left mb-4">
               {poll.description}

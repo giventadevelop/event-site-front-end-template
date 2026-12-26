@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { GalleryEventCard } from './components/GalleryEventCard';
 import { GalleryAlbumCard } from './components/GalleryAlbumCard';
 import { GalleryTabs } from './components/GalleryTabs';
@@ -46,6 +47,8 @@ const ITEMS_PER_PAGE = 20;
 type TabType = 'albums' | 'events';
 
 export function GalleryContent() {
+  const searchParams = useSearchParams();
+  const deepLinkAlbumId = searchParams.get('album');
   const [activeTab, setActiveTab] = useState<TabType>('albums');
   const [galleryData, setGalleryData] = useState<GalleryPageData | null>(null);
   const [albumsData, setAlbumsData] = useState<{
@@ -81,9 +84,11 @@ export function GalleryContent() {
         setAlbumsCount(albumsTotal);
         setEventsCount(eventsTotal);
 
-        // Set default tab: albums if they exist, otherwise events
+        // Prefer albums tab when deep-linking ?album=…; otherwise albums if they exist
         let defaultTab: TabType = 'albums';
-        if (albumsTotal > 0) {
+        if (deepLinkAlbumId) {
+          defaultTab = 'albums';
+        } else if (albumsTotal > 0) {
           defaultTab = 'albums';
         } else if (eventsTotal > 0) {
           defaultTab = 'events';
@@ -123,7 +128,7 @@ export function GalleryContent() {
     };
 
     determineDefaultTabAndLoad();
-  }, []); // Only run once on mount
+  }, [deepLinkAlbumId]);
 
   // Load albums data when tab changes or filters change
   useEffect(() => {

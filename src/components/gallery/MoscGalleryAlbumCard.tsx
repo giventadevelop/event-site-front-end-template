@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { ShareButton } from '@/components/ShareButton';
 import { formatGalleryAlbumEventDate } from '@/lib/gallery/formatGalleryAlbumEventDate';
 
 export interface MoscGalleryAlbumCardProps {
@@ -22,6 +23,9 @@ export interface MoscGalleryAlbumCardProps {
   variant?: 'mosc-redesign' | 'main-gallery';
   /** MOSC static fallback: decorative gradient index */
   gradientIndex?: number;
+  /** Canonical page URL for Share (e.g. /gallery?album=picnic-2026 or /gallery?album=12) */
+  shareUrl?: string;
+  shareText?: string;
 }
 
 const MOSC_GRADIENTS = [
@@ -107,6 +111,8 @@ export function MoscGalleryAlbumCard({
   viewDisabled = false,
   variant = 'mosc-redesign',
   gradientIndex = 0,
+  shareUrl,
+  shareText,
 }: MoscGalleryAlbumCardProps) {
   const isMosc = variant === 'mosc-redesign';
   const eventDateLine = formatGalleryAlbumEventDate({
@@ -182,8 +188,15 @@ export function MoscGalleryAlbumCard({
           <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>
         )}
 
-        <div className="flex items-center mt-auto">
+        <div className="flex flex-wrap items-center gap-3 mt-auto">
           <ViewAlbumCta variant={variant} onViewAlbum={onViewAlbum} disabled={viewDisabled} />
+          {shareUrl ? (
+            <ShareButton
+              url={shareUrl}
+              title={title}
+              text={shareText || title}
+            />
+          ) : null}
         </div>
       </div>
     </>

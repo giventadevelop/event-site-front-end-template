@@ -1,0 +1,148 @@
+---
+description: Use homepage hero default (BUNDLED_EMERGENCY_HERO_IMAGE / default-hero.webp) for all event, membership, success, catalog, and hero-section fallbacks
+globs: src/app/events/**/*.{tsx,ts}, src/app/event/**/*.{tsx,ts}, src/app/membership/**/*.{tsx,ts}, src/app/api/event*/**/*, src/app/admin/tenant-management/**/*.{tsx,ts}, src/components/**/*.{tsx,ts}, src/lib/hero/**/*
+alwaysApply: false
+---
+
+# Default Hero Image Fallback
+
+## **Overview**
+Whenever a page needs a hero or loading image and real event media is missing (or still loading), use the **same** default as the homepage hero — `BUNDLED_EMERGENCY_HERO_IMAGE` (`default-hero.webp`). Applies across:
+
+- Event detail (`/events/[id]`)
+- Tickets / checkout / donation / Event Cube / GiveButter flows
+- Events catalog and homepage event bands
+- Payment success, ticket QR, loading overlays
+- Membership success / QR
+- Homepage hero slideshow and hero sections
+- Tenant default hero admin upload help and fallback copy
+
+Do **not** use the old JPEG placeholder or the selling-tickets vector graphic.
+
+## **Canonical asset**
+
+- **Constant:** [`BUNDLED_EMERGENCY_HERO_IMAGE`](mdc:src/lib/hero/defaultHeroImages.ts)
+- **Public URL:** `/images/hero_section/hero_images/fallback/default-hero.webp`
+- **File on disk:** `public/images/hero_section/hero_images/fallback/default-hero.webp`
+- **Format:** WebP. The filename extension must match the real file.
+- **Recommended resolution:** **2000×800 px** (**5:2** landscape), or wider at the same 5:2 ratio
+- **Already correct:** [`HeroSection.tsx`](mdc:src/components/HeroSection.tsx), [`charity-sections/HeroSection.tsx`](mdc:src/components/charity-sections/HeroSection.tsx), [`getTenantHeroFallback.ts`](mdc:src/lib/hero/getTenantHeroFallback.ts)
+
+## **Resolution and dimensions**
+
+The bundled emergency image is the last homepage fallback. Size it for the wide event slideshow, not a 3:2 card.
+
+- **Required recommended size:** **2000×800 px**
+- **Aspect ratio:** **5:2**
+- **Format:** `.webp`
+- Mobile containment for the event slideshow uses the same 2000×800 / 5:2 box. See [hero_mobile_image_containment_aspect_ratio.mdc](mdc:.cursor/rules/hero_mobile_image_containment_aspect_ratio.mdc).
+- Tenant default hero uploads use the same recommendation: **2000×800** (5:2 landscape). See [`TenantDefaultHeroManager.tsx`](mdc:src/app/admin/tenant-management/components/TenantDefaultHeroManager.tsx) when that admin UI exists.
+- Do **not** ship a portrait file such as 800×1200.
+- Older 1200×800 (3:2) notes in [hero_section_image_rotation.mdc](mdc:.cursor/rules/hero_section_image_rotation.mdc) describe an earlier hero layout. Do **not** use 1200×800 as the `default-hero.webp` specification.
+
+## **Fallback chain**
+
+1. Upcoming event hero media
+2. Tenant default hero slides from tenant settings
+3. Bundled emergency file `/images/hero_section/hero_images/fallback/default-hero.webp`
+
+Cloned satellite sites replace the **file bytes** at that path. They do **not** change the public path or the constant.
+
+## **When to use it**
+
+- Page-load hero **before** the event flyer / featured image is available
+- Mid-page loading placeholders on tickets / checkout / payment-success flows
+- Final fallback when flyer and featured media are missing
+- Catalog / card stock image constant (`DEFAULT_EVENT_IMAGE`) — still treat as non-usable for “real media” checks via `isUsableEventImage`
+
+## **DO / DON'T**
+
+```typescript
+// ✅ DO: Import the shared constant
+import { BUNDLED_EMERGENCY_HERO_IMAGE } from '@/lib/hero/defaultHeroImages';
+
+const defaultHeroImageUrl = BUNDLED_EMERGENCY_HERO_IMAGE;
+const heroImageUrl = heroImage?.fileUrl || BUNDLED_EMERGENCY_HERO_IMAGE;
+
+// Loading placeholder
+<Image src={BUNDLED_EMERGENCY_HERO_IMAGE} alt="Loading tickets" ... />
+
+// ❌ DON'T: Old generic placeholder JPEG
+'/images/default_placeholder_hero_image.jpeg'
+
+// ❌ DON'T: Alternate stock hero
+'/images/default-event-hero.jpg'
+
+// ❌ DON'T: Selling-tickets vector loading graphic
+'/images/selling-tickets-vector-loading-image.jpg'
+
+// ❌ DON'T: Hardcode a different fallback path in hero or event flow pages
+'/images/some-other-hero.jpg'
+
+// ❌ DON'T: Retarget the constant to a tenant PNG such as /images/KCNJ/default_hero_image.png
+```
+
+## **Reference implementations**
+
+- Constant definition: [`src/lib/hero/defaultHeroImages.ts`](mdc:src/lib/hero/defaultHeroImages.ts)
+- Homepage / tenant fallback helper: [`src/lib/hero/getTenantHeroFallback.ts`](mdc:src/lib/hero/getTenantHeroFallback.ts)
+- Homepage hero: [`src/components/HeroSection.tsx`](mdc:src/components/HeroSection.tsx)
+- Charity hero: [`src/components/charity-sections/HeroSection.tsx`](mdc:src/components/charity-sections/HeroSection.tsx)
+- Events catalog fallback: [`src/app/events/page.tsx`](mdc:src/app/events/page.tsx)
+- Ticket loading fallback: [`src/app/event/success/LoadingTicket.tsx`](mdc:src/app/event/success/LoadingTicket.tsx)
+
+## **Tenant overrides**
+
+Tenants replace the file under `public/images/hero_section/hero_images/fallback/default-hero.webp` with brand art at **2000×800** WebP. Do **not** hardcode a different path in hero or ticket components — always import `BUNDLED_EMERGENCY_HERO_IMAGE`. Do **not** change the constant to a custom path or ship a `.png` emergency fallback.
+
+## **How to create `default-hero.webp`**
+
+When a satellite still has template art, or the user asks to create / replace the bundled emergency hero, **generate a new 2000×800 WebP**. Do not keep another tenant’s collage, a stock lake photo, or leftover KCNJ art.
+
+The finished image **must** include all of these:
+
+1. **Logo** — the tenant logo from `public/images/logos/` or the live header logo. Place it clearly; do not invent a different mark.
+2. **Hero-section inspiration** — look at the site homepage hero (`HeroSection`, `HeroSlider`, or the live `/` screenshot). Match that mood, palette, photography, and subject. Do not invent an unrelated scene.
+3. **Website domain** — render the public host as readable text, for example `www.domainname.com`. Use the real satellite domain from tenant settings / `NEXT_PUBLIC_APP_URL`, with the `www.` prefix when that is the public host.
+4. **Project context** — organization name plus a short line about what the site is (club, school, community center, portfolio, finance practice, and so on). Pull this from the homepage hero copy, About text, or tenant settings.
+
+### **Input parameters**
+
+Fill these before generating:
+
+| Parameter | What to fill | Example |
+|-----------|--------------|---------|
+| `{{ORG_NAME}}` | Public organization name | Kerala Center Of New Jersey |
+| `{{DOMAIN}}` | Public website host | `www.kcnj.org` |
+| `{{PROJECT_CONTEXT}}` | One short line about the site | Community programs for Malayalee families in New Jersey |
+| `{{LOGO_PATH}}` | Tenant logo file | `public/images/logos/<slug>_logo.png` |
+| `{{HERO_REF}}` | Homepage hero screenshot or current hero image | live `/` hero, or `public/images/hero_section/...` |
+| `{{PALETTE}}` | Colors taken from the logo and hero | forest green, gold, cream |
+
+### **Copyable generation prompt**
+
+```text
+Create a 2000x800 (5:2 landscape) website default homepage hero image and export it as WebP.
+
+ORG: {{ORG_NAME}}
+DOMAIN TEXT (must be readable): {{DOMAIN}}
+PROJECT CONTEXT: {{PROJECT_CONTEXT}}
+LOGO: use the attached/logo file {{LOGO_PATH}} — place the real logo, do not redraw a different emblem
+HERO INSPIRATION: match the homepage hero look from {{HERO_REF}}
+PALETTE: {{PALETTE}}
+
+COMPOSITION
+- Wide 5:2 banner, edge to edge, no device frame, no letterboxing
+- Include the tenant logo
+- Include the domain exactly as {{DOMAIN}} (example form: www.domainname.com)
+- Include the organization name and the project-context line
+- Visual style must follow the site hero section, not a generic stock scene
+- Keep text large and high-contrast so it stays readable on mobile
+- No unrelated organization names, no other tenant domains, no leftover template art
+
+OUTPUT
+- public/images/hero_section/hero_images/fallback/default-hero.webp
+- 2000x800, WebP, sRGB
+```
+
+After writing the file, confirm the constant is still `/images/hero_section/hero_images/fallback/default-hero.webp`. Do not retarget `BUNDLED_EMERGENCY_HERO_IMAGE`.

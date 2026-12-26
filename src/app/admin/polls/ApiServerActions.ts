@@ -65,6 +65,23 @@ export async function fetchEventPollServer(pollId: number) {
   }
 }
 
+/** Resolve /polls/[id] when the segment is a readable slug rather than a numeric id. */
+export async function fetchEventPollBySlugServer(slug: string): Promise<EventPollDTO | null> {
+  try {
+    const trimmed = slug.trim().toLowerCase();
+    if (!trimmed) return null;
+    const result = await fetchEventPollsServer({
+      'slug.equals': trimmed,
+      size: 1,
+    });
+    const first = Array.isArray(result.data) ? result.data[0] : null;
+    return first ?? null;
+  } catch (error) {
+    console.error('Error fetching event poll by slug:', error);
+    return null;
+  }
+}
+
 export async function createEventPollServer(pollData: Omit<EventPollDTO, 'id' | 'createdAt' | 'updatedAt'>) {
   try {
     const proxyUrl = `${baseUrl}/api/proxy/event-polls`;

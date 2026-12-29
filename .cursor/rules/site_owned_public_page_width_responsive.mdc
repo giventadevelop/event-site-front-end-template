@@ -7,7 +7,7 @@ alwaysApply: false
 # Site-Owned Public Page Width (High-Res / Ultrawide)
 
 ## **Overview**
-Public **site-owned** shells (events list chrome, gallery, polls, membership, profile, tickets, legal, event-detail body, sponsors/calendar/contact wrappers) must not leave a ~80rem / 72rem content column centered on 1440p–6K monitors with huge empty gutters. On ultrawide screens (2400px and up) they run **nearly edge to edge, with about 2% on each side**, like the admin app. Smaller screens keep comfortable padding, not slim padding.
+Public **site-owned** shells (events list chrome, gallery, polls, membership, profile, tickets, legal, event-detail body, sponsors/calendar/contact wrappers) must not leave a ~80rem / 72rem content column centered on 1440p–6K monitors with huge empty gutters. On ultrawide screens (2400px and up) they run **nearly edge to edge, with about 3–3.5% on each side**, like the admin app. Smaller screens keep comfortable padding, not slim padding.
 
 Package frames (`.sf-container`, `.sf-flyer`, `.sf-fg-detail`, `.sf-team`) are **not** this rule — see [satellite_shared_private_package_site_features_responsive_page_width.mdc](mdc:.cursor/rules/satellite_shared_private_package_site_features_responsive_page_width.mdc).
 
@@ -34,24 +34,30 @@ Cards, listings, articles, the homepage, banners and the footer share one frame.
 | Viewport | Frame width | Side padding (inside the frame) |
 | --- | --- | --- |
 | Phone (< 640px) | full | 12–16px |
-| 640–1439px | full (cap is 90rem) | `clamp(1rem, 4vw, 3.5rem)` |
-| 1440–1919px | 90rem | 56px |
-| 1920px | 105rem | 56px |
-| 1920–2400px | grows smoothly from 105rem to full | `max(3.5rem, 2vw)` |
-| 2400px and up | full | `max(3.5rem, 2vw)` (~2%) |
+| Tablet (640–1023px) | full (cap is 90rem) | `clamp(1rem, 4vw, 3.5rem)` |
+| 1024–1439px | full (cap is 90rem) | `clamp(1rem, 4vw, 3.5rem)` + 30px |
+| 1440–1919px | 90rem | 86px |
+| 1920px | 105rem | 86px |
+| 1920–2400px | grows smoothly from 105rem to full | `max(3.5rem, 2vw)` + 30px |
+| 2400px and up | full | `max(3.5rem, 2vw)` + 30px (~3–3.5%) |
+
+The 30px is `--mosc-desktop-extra`: 0 on phones and tablets, 30px per side from 1024px. Change desktop padding there, not per page.
 
 ```css
 /* ✅ DO (reference: mosc-in src/styles/mosc-redesign-shell.css) */
 :root {
   --sf-max-width: 90rem;                      /* not 72rem: that gave laptops wider gutters than desktops */
-  --sf-page-inline: clamp(1rem, 4vw, 3.5rem);
+  --mosc-desktop-extra: 0px;                  /* extra gutter per side, desktop only */
+  --sf-page-inline: calc(clamp(1rem, 4vw, 3.5rem) + var(--mosc-desktop-extra));
   --mosc-page-max: var(--sf-max-width);       /* site page frames; name it per site */
+  --mosc-list-inline: calc(clamp(16px, 4vw, max(56px, 2vw)) + var(--mosc-desktop-extra)); /* full-bleed list pages */
 }
+@media (min-width: 1024px) { :root { --mosc-desktop-extra: 30px; } }
 @media (min-width: 1920px) {
   :root {
     --sf-max-width: 105rem;
     --mosc-page-max: calc(105rem + (100vw - 1920px) * 1.5); /* full width by 2400px */
-    --sf-page-inline: max(3.5rem, 2vw);
+    --sf-page-inline: calc(max(3.5rem, 2vw) + var(--mosc-desktop-extra));
   }
 }
 @media (min-width: 2560px) { :root { --sf-max-width: 120rem; } }
@@ -116,7 +122,7 @@ Homepage two-panel hero stays under [two_panel_hero_slide_panel_ratio_containmen
 - ✅ Use the full-width page frame for site pages, and `var(--sf-max-width)` for shells that wrap a package feature or a checkout form
 - ✅ Keep the banner, body and footer on the same side padding so their edges line up
 - ✅ Give phones the same side padding on every page; text and inputs must not touch the screen edge
-- ✅ Keep modest fluid padding (`--sf-page-inline`, or `clamp(16px, 4vw, max(56px, 2vw))` on list pages), not zero gutters on desktop
+- ✅ Keep modest fluid padding (`--sf-page-inline`, or `--mosc-list-inline` on list pages), not zero gutters on desktop
 - ✅ Check at 390, 768, 1366, 1440, 1920, 2560 and 3520px, with no sideways scrolling
 - ✅ Verify in a maximized wide Chrome window (hero/body is client-rendered; do not trust `curl`)
 - ✅ Copy this rule to sibling public/satellite repos

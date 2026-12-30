@@ -117,6 +117,22 @@ Footers should use the same page frame as the body so their edges line up (done 
 
 Homepage two-panel hero stays under [two_panel_hero_slide_panel_ratio_containment.mdc](mdc:.cursor/rules/two_panel_hero_slide_panel_ratio_containment.mdc). Admin lists already prefer `w-full max-w-none` ([listing_table_rows_styling_paginated.mdc](mdc:.cursor/rules/listing_table_rows_styling_paginated.mdc)).
 
+## **Homepage hero images (all window sizes)**
+
+This applies only when the live `/` page has a slide or poster hero. Page-width gutters do **not** apply to a full-bleed hero. Side bars come from the hero frame being wider than the slide, then `object-fit: contain` letterboxing left and right.
+
+Keep each site's live homepage layout. Check which component `/` really renders before editing; several repos carry unused hero components and CSS.
+
+| Live hero | How the slide fills its frame |
+| --- | --- |
+| Full-bleed slider | Full-width **5:2** frame, `object-fit: contain`, and no `max-height` at any desktop window size. A cap makes the frame wider than 5:2 and brings the side bars back, including on short windows about 1351px wide. Upload slides at **2000×800**. |
+| Two-panel `mh-poster-hero-slide-panel` | Size the panel from the measured slide ratio, with matching width and height limits: `min(70vh, 640px)`, then `70vh` from `1920px` and `16 / 9` or wider. Do not remove the height limit; the poster would run past the screen. |
+| Split logo + slider | Keep the split layout and its own frame ratio. Do not apply the full-bleed 5:2 frame. |
+| Portrait, video, 3D or other static hero | Not a slider. None of the above applies. |
+
+- Do not switch slides to `cover` or `fill` to hide side bars.
+- Verify in a real browser at phone size, about 1351×600, 1920 and 3440 wide. The hero is client-rendered; do not trust `curl`.
+
 ## **DO**
 - ✅ Replace site-owned `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` on live public pages with one of the frames above
 - ✅ Use the full-width page frame for site pages, and `var(--sf-max-width)` for shells that wrap a package feature or a checkout form

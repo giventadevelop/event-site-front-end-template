@@ -41,44 +41,41 @@ Cards, listings, articles, the homepage, banners and the footer share one frame.
 | 1920–2400px | grows smoothly from 105rem to full | `max(3.5rem, 2vw)` + 30px |
 | 2400px and up | full | `max(3.5rem, 2vw)` + 30px (~3–3.5%) |
 
-The 30px is `--mosc-desktop-extra`: 0 on phones and tablets, 30px per side from 1024px. Change desktop padding there, not per page.
+The 30px is `--site-desktop-extra`: 0 on phones and tablets, 30px per side from 1024px. Change desktop padding there, not per page.
 
 ```css
-/* ✅ DO (reference: mosc-in src/styles/mosc-redesign-shell.css) */
+/* ✅ DO (reference: mosc-in src/styles/mosc-redesign-shell.css; KCNJ names in site-features-theme.css) */
 :root {
-  --sf-max-width: 90rem;                      /* not 72rem: that gave laptops wider gutters than desktops */
-  --mosc-desktop-extra: 0px;                  /* extra gutter per side, desktop only */
-  --sf-page-inline: calc(clamp(1rem, 4vw, 3.5rem) + var(--mosc-desktop-extra));
-  --mosc-page-max: var(--sf-max-width);       /* site page frames; name it per site */
-  --mosc-list-inline: calc(clamp(16px, 4vw, max(56px, 2vw)) + var(--mosc-desktop-extra)); /* full-bleed list pages */
+  --site-desktop-extra: 0px;                  /* extra gutter per side, desktop only */
+  --sf-page-inline: calc(clamp(1rem, 4vw, 3.5rem) + var(--site-desktop-extra));
+  --site-page-max: 90rem;                     /* site page frames; mosc-in names this --mosc-page-max */
+  --site-list-inline: calc(clamp(16px, 4vw, max(56px, 2vw)) + var(--site-desktop-extra)); /* full-bleed list pages */
 }
-@media (min-width: 1024px) { :root { --mosc-desktop-extra: 30px; } }
+@media (min-width: 1024px) { :root { --site-desktop-extra: 30px; } }
 @media (min-width: 1920px) {
   :root {
-    --sf-max-width: 105rem;
-    --mosc-page-max: calc(105rem + (100vw - 1920px) * 1.5); /* full width by 2400px */
-    --sf-page-inline: calc(max(3.5rem, 2vw) + var(--mosc-desktop-extra));
+    --site-page-max: calc(105rem + (100vw - 1920px) * 1.5); /* full width by 2400px */
+    --sf-page-inline: calc(max(3.5rem, 2vw) + var(--site-desktop-extra));
   }
 }
-@media (min-width: 2560px) { :root { --sf-max-width: 120rem; } }
 @media (max-width: 639px)  { :root { --sf-page-inline: 0.75rem; } }
 
-.mosc-page-shell {
+.site-page-shell {
   width: 100%;
-  max-width: var(--mosc-page-max);
+  max-width: var(--site-page-max);
   margin-inline: auto;
   padding-inline: var(--sf-page-inline);
 }
 ```
 
-Keep **two tokens**: the site page frame opens to full width, while `--sf-max-width` stays stepped (90 → 105 → 120rem) for package and checkout forms.
+Keep **two tokens**: the site page frame opens to full width, while `--sf-max-width` stays stepped (72 → 90 → 105 → 120rem) for package and checkout forms. Do not override `--sf-max-width` on `:root` in this repo.
 
 ### 3. Narrower on purpose
 Legal pages, the contact form and checkout forms stay capped, because very long lines and inputs are hard to use.
 
 ```css
 /* ✅ DO: privacy, terms, contact form */
-.mosc-page-reading {
+.site-page-reading {
   width: 100%;
   max-width: max(56rem, calc(var(--sf-max-width) * 0.72));
   margin-inline: auto;
@@ -89,33 +86,27 @@ Legal pages, the contact form and checkout forms stay capped, because very long 
 Article text inside a wide card is capped at `56rem` from 1920px and `64rem` from 2400px. Cap the text, not the card.
 
 ## **Use the extra width at 2400px and up**
-A wider frame alone gives oversized cards and cropped portraits. Add columns or rearrange:
+A wider frame alone gives oversized cards and cropped portraits. Add columns or rearrange **only** for lists that are already multi-column card grids:
 
 | Content | 2400px and up |
 | --- | --- |
-| 3-column card grids | 4 columns, 5 from 3000px, 6 from 3400px, never more columns than cards |
+| 3-column card grids (membership plans, downloads cards) | 4 columns, 5 from 3000px, 6 from 3400px, never more columns than cards |
 | News lists | 3 columns, 4 from 3000px |
 | Article pages | picture beside the text (about 38% / 62%), not a full-width picture above it |
 | Homepage "About us" | one row of four |
 
+Events, Gallery albums, Gallery event cards, and Polls use `.mh-events-grid`. That list stays **one item per row at every width, including 2400px and up**. Do not turn it into `display: grid` or `auto-fit` columns. Each flyer stays full list width, with details below.
+
 ## **Sites without these tokens yet**
-This file is shared by sibling repos. The frame above is live in **mosc-in** only. In another repo, add the same tokens to that site's own stylesheet when touching these pages. Do not assume `--mosc-page-max` or `.mosc-page-shell` exists there.
+This file is shared by sibling repos. Add the same tokens to that site's own stylesheet. KCNJ uses `--site-page-max` / `.site-page-shell`; mosc-in uses `--mosc-page-max` / `.mosc-page-shell`. Do not assume the other site's names.
 
 ## **Current KCNJ inventory**
 
-**Already wide:** Events / Gallery / Polls (`.mh-events-body { max-width: none }`).
+**Applied on KCNJ:** Events / Gallery / Polls stay full-bleed (`.mh-events-body { max-width: none }`) and **one item per row** (`.mh-events-grid { display: flex; flex-direction: column }`) at every width, including 2400px+. Site-owned shells use `--site-page-max`: event-detail body, `.sf-page-shell`, sponsors / calendar / contact, homepage rails, membership / member-portal / profile / pricing, Header, and Footer. Legal pages, ticket / membership forms, privacy / terms, and success / QR use `.site-page-reading`. The event flyer and package checkout stay on stepped `--sf-max-width`. Lightbox stays `1100px`.
 
-**Still capped — migrate when touching these pages:**
+Footers use the same page frame as the body so their edges line up. Where a Header / Footer still has an inner `max-w-7xl`, it must **not** cap the page body.
 
-| Cap | Examples |
-| --- | --- |
-| `max-w-7xl` | [`MembershipClient.tsx`](mdc:src/app/membership/MembershipClient.tsx), [`member-portal/page.tsx`](mdc:src/app/member-portal/page.tsx), [`ProfilePageWithLoading.tsx`](mdc:src/components/ProfilePageWithLoading.tsx), [`pricing/page.tsx`](mdc:src/app/pricing/page.tsx) |
-| `--sf-max-width` **fallback 72rem** | `.sf-page-shell` / sponsors / calendar / contact in [`site-features-theme.css`](mdc:src/styles/site-features-theme.css); `.mh-event-detail-body` in [`modernist-homepage.css`](mdc:src/styles/modernist-homepage.css); event flyer in [`public-flow.css`](mdc:src/styles/public-flow.css) |
-| `max-w-5xl` | Ticket/Stripe flows that do not use `--sf-max-width`; privacy/terms; membership subscribe / QR / success |
-
-Footers should use the same page frame as the body so their edges line up (done in mosc-in). Where a Header / Footer still has an inner `max-w-7xl`, it must **not** cap the page body.
-
-Homepage two-panel hero stays under [two_panel_hero_slide_panel_ratio_containment.mdc](mdc:.cursor/rules/two_panel_hero_slide_panel_ratio_containment.mdc). Admin lists already prefer `w-full max-w-none` ([listing_table_rows_styling_paginated.mdc](mdc:.cursor/rules/listing_table_rows_styling_paginated.mdc)).
+Admin lists already prefer `w-full max-w-none` ([listing_table_rows_styling_paginated.mdc](mdc:.cursor/rules/listing_table_rows_styling_paginated.mdc)).
 
 ## **Homepage hero images (all window sizes)**
 
@@ -132,13 +123,12 @@ Keep each site's live homepage layout. Check which component `/` really renders 
 
 - Do not switch slides to `cover` or `fill` to hide side bars.
 - Verify in a real browser at phone size, about 1351×600, 1920 and 3440 wide. The hero is client-rendered; do not trust `curl`.
-
 ## **DO**
 - ✅ Replace site-owned `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` on live public pages with one of the frames above
 - ✅ Use the full-width page frame for site pages, and `var(--sf-max-width)` for shells that wrap a package feature or a checkout form
 - ✅ Keep the banner, body and footer on the same side padding so their edges line up
 - ✅ Give phones the same side padding on every page; text and inputs must not touch the screen edge
-- ✅ Keep modest fluid padding (`--sf-page-inline`, or `--mosc-list-inline` on list pages), not zero gutters on desktop
+- ✅ Keep modest fluid padding (`--sf-page-inline`, or `--site-list-inline` on list pages), not zero gutters on desktop
 - ✅ Check at 390, 768, 1366, 1440, 1920, 2560 and 3520px, with no sideways scrolling
 - ✅ Verify in a maximized wide Chrome window (hero/body is client-rendered; do not trust `curl`)
 - ✅ Copy this rule to sibling public/satellite repos
@@ -149,11 +139,12 @@ Keep each site's live homepage layout. Check which component `/` really renders 
 - ❌ Hard-code `72rem` as the only width cap
 - ❌ Cap site page frames at 120rem on ultrawide screens
 - ❌ Stretch three cards across a 3500px screen when there are more cards to show
+- ❌ Turn Events / Gallery / Polls `.mh-events-grid` into a multi-column grid on ultrawide screens
 - ❌ Add one-off per-route `100vw` hacks (the shared token formula above is fine)
 - ❌ Assume `mosc_styling_standards` / `ui_style_guide` `max-w-7xl` / `max-w-5xl` still apply to public high-res page bodies
 
 ## **References**
 - Package width: [satellite_shared_private_package_site_features_responsive_page_width.mdc](mdc:.cursor/rules/satellite_shared_private_package_site_features_responsive_page_width.mdc)
 - Full-bleed list body: [`src/styles/modernist-homepage.css`](mdc:src/styles/modernist-homepage.css) (`.mh-events-body`)
-- Full-width page frame and ultrawide columns: mosc-in `src/styles/mosc-redesign-shell.css` (`--mosc-page-max`, `.mosc-page-shell`, `.mosc-page-reading`)
+- Full-width page frame and ultrawide columns: mosc-in `src/styles/mosc-redesign-shell.css` (`--mosc-page-max`, `.mosc-page-shell`, `.mosc-page-reading`); KCNJ [`src/styles/site-features-theme.css`](mdc:src/styles/site-features-theme.css) (`--site-page-max`, `.site-page-shell`, `.site-page-reading`)
 - Site token shells: [`src/styles/site-features-theme.css`](mdc:src/styles/site-features-theme.css)

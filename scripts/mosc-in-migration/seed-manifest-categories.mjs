@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Insert manifest categories that are not yet in official_document_category. */
+/** Insert manifest categories that are not yet in official_document_downloads_and_links_category. */
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { config } from 'dotenv';
@@ -32,7 +32,7 @@ const client = new pg.Client({
 await client.connect();
 
 const existing = await client.query(
-  'SELECT slug FROM official_document_category WHERE tenant_id = $1',
+  'SELECT slug FROM official_document_downloads_and_links_category WHERE tenant_id = $1',
   [tenant],
 );
 const have = new Set(existing.rows.map((r) => r.slug));
@@ -42,7 +42,7 @@ for (const [slug, displayName] of bySlug.entries()) {
   if (have.has(slug)) continue;
   sortOrder += 10;
   await client.query(
-    `INSERT INTO public.official_document_category
+    `INSERT INTO public.official_document_downloads_and_links_category
       (id, tenant_id, slug, display_name, description, sort_order, is_active, created_at, updated_at)
      VALUES (nextval('public.sequence_generator'::regclass), $1, $2, $3, $4, $5, true, now(), now())
      ON CONFLICT (tenant_id, slug) DO UPDATE SET display_name = EXCLUDED.display_name, updated_at = now()`,

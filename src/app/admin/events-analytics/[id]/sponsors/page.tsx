@@ -10,7 +10,6 @@ import DataTable, { Column } from '@/components/ui/DataTable';
 import Modal, { ConfirmModal } from '@/components/ui/Modal';
 import ImageUpload from '@/components/ui/ImageUpload';
 import type { EventSponsorsDTO, EventSponsorsJoinDTO, EventDetailsDTO } from '@/types';
-import { getApiBaseUrl } from '@/lib/env';
 import {
   fetchEventSponsorsServer,
   fetchEventSponsorsJoinServer,
@@ -387,28 +386,20 @@ export default function EventSponsorsPage() {
     console.log('🔍 Testing direct backend call for event ID:', eventId);
     try {
       // Test the specific endpoint
-      const specificUrl = `${getApiBaseUrl()}/api/event-sponsors-join/event/${eventId}`;
+      const specificUrl = `/api/proxy/event-sponsors-join/event/${eventId}`;
       console.log('🔍 Testing specific URL:', specificUrl);
 
-      const specificResponse = await fetch(specificUrl, {
-        headers: {
-          'Authorization': `Bearer ${await import('@/lib/api/jwt').then(m => m.getCachedApiJwt())}`,
-        },
-      });
+      const specificResponse = await fetch(specificUrl);
 
       console.log('🔍 Specific endpoint response status:', specificResponse.status);
       const specificData = await specificResponse.json();
       console.log('🔍 Specific endpoint data:', JSON.stringify(specificData, null, 2));
 
       // Test the generic endpoint with query parameters
-      const genericUrl = `${getApiBaseUrl()}/api/event-sponsors-join?eventId.equals=${eventId}`;
+      const genericUrl = `/api/proxy/event-sponsors-join?eventId.equals=${eventId}`;
       console.log('🔍 Testing generic URL:', genericUrl);
 
-      const genericResponse = await fetch(genericUrl, {
-        headers: {
-          'Authorization': `Bearer ${await import('@/lib/api/jwt').then(m => m.getCachedApiJwt())}`,
-        },
-      });
+      const genericResponse = await fetch(genericUrl);
 
       console.log('🔍 Generic endpoint response status:', genericResponse.status);
       const genericData = await genericResponse.json();

@@ -47,7 +47,7 @@ async function syncSequenceFromTables(tableNames) {
 }
 
 await syncSequenceFromTables([
-  'public.official_document_category',
+  'public.official_document_downloads_and_links_category',
   'public.official_document_year_bundle',
   'public.tenant_official_document',
   'public.event_media',
@@ -56,7 +56,7 @@ await client.query(sql);
 console.log(`Seed OK for tenant: ${tenant}`);
 
 const check = await client.query(
-  `SELECT slug, display_name FROM official_document_category
+  `SELECT slug, display_name FROM official_document_downloads_and_links_category
    WHERE tenant_id = $1 AND slug IN ('malankara-association-2026', 'fcra-statements')
    ORDER BY slug`,
   [tenant],

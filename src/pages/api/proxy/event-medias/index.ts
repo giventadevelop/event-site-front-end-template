@@ -73,9 +73,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (method === "POST") {
       // Forward multipart/form-data (streaming body)
       const fetch = (await import("node-fetch")).default;
-      const headers = { ...req.headers, authorization: `Bearer ${token}` };
-      delete headers["host"];
-      delete headers["connection"];
+      // Only these browser headers go to the service. Others, such as X-Include-Private, must not.
+      const headers: Record<string, string | string[] | undefined> = {
+        'content-type': req.headers['content-type'],
+        'content-length': req.headers['content-length'],
+        accept: req.headers.accept,
+        authorization: `Bearer ${token}`,
+      };
       const sanitizedHeaders: Record<string, string> = {};
       for (const [key, value] of Object.entries(headers)) {
         if (Array.isArray(value)) sanitizedHeaders[key] = value.join("; ");

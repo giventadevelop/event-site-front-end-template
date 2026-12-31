@@ -294,7 +294,7 @@ export default function OfficialDocumentCategoriesClient(props: Props) {
       )}
 
       <p className="text-gray-600 text-sm mb-4">
-        Rows in <code className="text-sm bg-gray-100 px-1 rounded">official_document_category</code> for tenant{' '}
+        Rows in <code className="text-sm bg-gray-100 px-1 rounded">official_document_downloads_and_links_category</code> for tenant{' '}
         <code className="text-sm bg-gray-100 px-1 rounded">{props.tenantLabel}</code>. Slugs must match bulk upload.
       </p>
 

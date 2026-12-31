@@ -198,6 +198,8 @@ export interface EventMediaDTO {
   preSignedUrlExpiresAt?: string;
   /** Optional card thumbnail for non-image files (e.g. PDF official documents). */
   thumbnailUrl?: string;
+  /** Address of a library item that is a link instead of a file. */
+  externalUrl?: string | null;
   thumbnailPreSignedUrl?: string;
   thumbnailPreSignedUrlExpiresAt?: string;
   altText?: string;
@@ -265,7 +267,7 @@ export interface EventMediaDTO {
    * Reference to event_focus_groups association (event-focus-group link). Optional; when set, media is scoped to that focus group for this event.
    */
   eventFocusGroupId?: number | null;
-  /** FK to public.official_document_category when isEventManagementOfficialDocument is true (tenant library). */
+  /** FK to public.official_document_downloads_and_links_category when isEventManagementOfficialDocument is true (tenant library). */
   officialDocumentCategoryId?: number | null;
   /** Calendar year segment for official-document S3 path (e.g. 2025). */
   officialDocumentYear?: number | null;

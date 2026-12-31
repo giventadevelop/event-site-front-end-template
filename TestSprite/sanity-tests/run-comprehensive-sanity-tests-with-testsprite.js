@@ -1675,7 +1675,7 @@ const testScenarios = [
       'a:has-text("Admin Dashboard"), a:has-text("Official documents (upload)")',
       'p:has-text("Manage category slugs used for bulk upload and year bundles. Tenant-scoped via the API.")',
       'button[aria-label="Add category"], span:has-text("Add category")',
-      'code:has-text("official_document_category"), p:has-text("Rows in"), p:has-text("CRUD is disabled until GET /api/official-document-categories returns data from your backend.")',
+      'code:has-text("official_document_downloads_and_links_category"), p:has-text("Rows in"), p:has-text("CRUD is disabled until GET /api/official-document-categories returns data from your backend.")',
       'table thead th:has-text("Sort"), table thead th:has-text("Active"), table thead th:has-text("Slug"), table thead th:has-text("Display name"), table thead th:has-text("Description"), td:has-text("No categories on this page."), td:has-text("No categories.")',
       'button[aria-label="Edit category"], button[aria-label="Delete category"], button[aria-label="Previous Page"], button[aria-label="Next Page"]',
       'span:has-text("Showing"), div:has-text("No categories"), div[role="alert"]:has-text("Slug and display name are required.")',

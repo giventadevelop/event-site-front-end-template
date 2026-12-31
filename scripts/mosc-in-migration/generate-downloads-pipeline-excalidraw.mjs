@@ -365,7 +365,7 @@ elements.push(
     420,
     260,
     120,
-    'Database (tenant-scoped)\n• event_media (type=TENANT_OFFICIAL_DOCUMENT)\n• official_document_category\n• official_document_year_bundle\nFields: hierarchyPath, officialDocumentYear,\nfileUrl, displayPriority, description markers',
+    'Database (tenant-scoped)\n• event_media (type=TENANT_OFFICIAL_DOCUMENT)\n• official_document_downloads_and_links_category\n• official_document_year_bundle\nFields: hierarchyPath, officialDocumentYear,\nfileUrl, displayPriority, description markers',
     '#ffc9c9',
     '#c92a2a'
   )

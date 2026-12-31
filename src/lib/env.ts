@@ -1,7 +1,11 @@
+import { installSignedProxyFetch } from './proxyWriteSignature';
+
 /**
  * Lazily loads API JWT user from environment variables, prioritizing AMPLIFY_ prefix for AWS Amplify.
  */
 export function getApiJwtUser() {
+  // next.config inlines these values, so without this line the browser bundle contains them.
+  if (typeof window !== 'undefined') return undefined;
   return (
     process.env.AMPLIFY_API_JWT_USER ||
     process.env.API_JWT_USER ||
@@ -13,6 +17,8 @@ export function getApiJwtUser() {
  * Lazily loads API JWT password from environment variables, prioritizing AMPLIFY_ prefix for AWS Amplify.
  */
 export function getApiJwtPass() {
+  // next.config inlines these values, so without this line the browser bundle contains them.
+  if (typeof window !== 'undefined') return undefined;
   return (
     process.env.AMPLIFY_API_JWT_PASS ||
     process.env.API_JWT_PASS ||
@@ -145,6 +151,7 @@ function getLocalDevAppOrigin(): string {
  * follows the Host header (correct even when Next auto-picks 3001 because 3000 is busy).
  */
 export function getAppUrl(): string {
+  installSignedProxyFetch(getApiJwtPass);
   if (typeof window !== 'undefined' && window.location?.origin) {
     return window.location.origin.replace(/\/$/, '');
   }
@@ -178,6 +185,7 @@ export function getAppUrl(): string {
  * Falls back to {@link getAppUrl} when `headers()` is not available.
  */
 export async function getAppUrlFromRequestHeaders(): Promise<string> {
+  installSignedProxyFetch(getApiJwtPass);
   try {
     const { headers } = await import('next/headers');
     const headersList = await headers();
@@ -220,6 +228,8 @@ export function getClerkBackendUrl(): string {
  * Throws an error if not set as this is required for backend Clerk integration
  */
 export function getClerkSecretKey(): string {
+  // next.config inlines these values, so without this line the browser bundle contains them.
+  if (typeof window !== 'undefined') return '';
   const secretKey = process.env.CLERK_SECRET_KEY;
   if (!secretKey) {
     throw new Error('CLERK_SECRET_KEY is not set in environment variables');

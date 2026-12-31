@@ -1,5 +1,5 @@
 {
-  "_comment": "Maps legacy /downloads/ page folders (and live-only URLs) to official_document_category slugs.",
+  "_comment": "Maps legacy /downloads/ page folders (and live-only URLs) to official_document_downloads_and_links_category slugs.",
   "folderOverrides": {
     "fcra-statement-2": {
       "categorySlug": "fcra-statements",

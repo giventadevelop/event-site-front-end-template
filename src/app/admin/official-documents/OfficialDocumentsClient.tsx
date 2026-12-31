@@ -1212,7 +1212,7 @@ export default function OfficialDocumentsClient({
         Bulk upload tenant library files under{' '}
         <code className="text-sm bg-gray-100 px-1 rounded">official_document/&#123;slug&#125;/&#123;year&#125;</code>.
         Category must exist in{' '}
-        <code className="text-sm bg-gray-100 px-1">official_document_category</code> for your tenant (
+        <code className="text-sm bg-gray-100 px-1">official_document_downloads_and_links_category</code> for your tenant (
         <Link href="/admin/official-document-categories" className="text-blue-600 hover:underline">
           view slugs
         </Link>
@@ -1228,7 +1228,7 @@ export default function OfficialDocumentsClient({
         <ol className="list-decimal pl-5 space-y-1.5">
           <li>
             <strong>Category</strong> — Pick a slug that already exists in{' '}
-            <code className="text-xs bg-white/80 px-1 rounded">official_document_category</code> for this tenant (or
+            <code className="text-xs bg-white/80 px-1 rounded">official_document_downloads_and_links_category</code> for this tenant (or
             create rows in the DB / API first).
           </li>
           <li>
@@ -1283,7 +1283,7 @@ export default function OfficialDocumentsClient({
               )}
               <p className="text-xs text-gray-500 mt-1">
                 No categories loaded? Enter slug manually or seed{' '}
-                <code className="bg-gray-100 px-0.5">official_document_category</code> rows.
+                <code className="bg-gray-100 px-0.5">official_document_downloads_and_links_category</code> rows.
               </p>
             </div>
             <div>

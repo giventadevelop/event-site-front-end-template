@@ -1,5 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { refuseUnauthorizedProxyWrite } from '@/lib/proxyWriteGuard';
+import { canSubmitOnAdminPage, canWriteThroughProxy } from '@/lib/proxyWriteRoles';
 import type { NextRequest } from "next/server";
 import { createLogger } from "@/lib/logger";
 import { getClerkSatelliteHost, getPrimaryHost, isClerkSatelliteEnv, usesPrimaryClerkSignInUrl } from "@/lib/clerkSatellite";
@@ -86,6 +88,9 @@ const isPublicRouteClerk = createRouteMatcher([
 // Clerk 6: default export MUST be clerkMiddleware() so auth() is detected in layout
 export default clerkMiddleware(
   async (auth, req: NextRequest) => {
+    const refused = await refuseUnauthorizedProxyWrite(req, async () => canWriteThroughProxy((await auth()).userId));
+    if (refused) return refused;
+
     const pathname = req.nextUrl.pathname;
     const needsCompetitionAuth = /^\/events\/[^/]+\/competitions\/(register|my-registrations)(\/|$)/.test(
       pathname
@@ -102,6 +107,13 @@ export default clerkMiddleware(
     // Protect only non-public routes (v6: opt-in protection)
     if (!isPublicRouteClerk(req)) {
       await auth.protect();
+    }
+    // Server actions post to the page they were rendered on, and each runs with the service login.
+    if (pathname.startsWith('/admin') && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+      const { userId } = await auth();
+      if (!(await canSubmitOnAdminPage(userId, pathname))) {
+        return NextResponse.json({ error: 'You do not have permission to make this change.' }, { status: 403 });
+      }
     }
 
     // PERFORMANCE: Only resolve auth() for non-public routes.

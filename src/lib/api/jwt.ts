@@ -28,15 +28,8 @@ export async function generateApiJwt() {
   const finalUser = userHelper;
   const finalPass = passHelper;
 
-  // Debug: Show raw environment variable values
-  console.log('[JWT DEBUG] Raw env values:', {
-    user: process.env.NEXT_PUBLIC_API_JWT_USER,
-    pass: process.env.NEXT_PUBLIC_API_JWT_PASS ? 'SET' : 'UNDEFINED',
-    passLength: process.env.NEXT_PUBLIC_API_JWT_PASS?.length || 0
-  });
-
   if (!finalUser || !finalPass || !API_BASE_URL) {
-    console.log('[JWT DEBUG] Missing values - user:', finalUser, 'pass:', finalPass, 'URL:', API_BASE_URL);
+    console.log('[JWT DEBUG] Missing values - user:', !finalUser, 'pass:', !finalPass, 'URL:', !API_BASE_URL);
     throw new Error('API JWT credentials or API base URL missing');
   }
 
@@ -49,9 +42,6 @@ export async function generateApiJwt() {
 
   // Debug: Log request details before sending
   console.log('[JWT DEBUG] Request URL:', apiUrl);
-  console.log('[JWT DEBUG] Request body being sent:', JSON.stringify(body));
-  console.log('[JWT DEBUG] Username field:', body.username ? `SET (${body.username})` : 'UNDEFINED/EMPTY');
-  console.log('[JWT DEBUG] Password field:', body.password ? `SET (length: ${body.password.length})` : 'UNDEFINED/EMPTY');
   console.log('[JWT DEBUG] RememberMe field:', body.rememberMe);
 
   try {

@@ -24,7 +24,7 @@ const client = new pg.Client({
 
 await client.connect();
 const res = await client.query(
-  'SELECT slug FROM official_document_category WHERE tenant_id = $1',
+  'SELECT slug FROM official_document_downloads_and_links_category WHERE tenant_id = $1',
   [tenant],
 );
 const existing = new Set(res.rows.map((x) => x.slug));

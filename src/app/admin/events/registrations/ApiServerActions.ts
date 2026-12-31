@@ -1,3 +1,5 @@
+'use server';
+
 import { fetchWithJwtRetry } from '@/lib/proxyHandler';
 import { getAppUrl, getApiBaseUrl } from '@/lib/env';
 import type { EventAttendeeAttachmentDTO, EventAttendeeDTO, EventAttendeeGuestDTO, EventDetailsDTO } from '@/types';

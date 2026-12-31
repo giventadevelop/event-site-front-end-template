@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { getCachedApiJwt, generateApiJwt } from "@/lib/api/jwt";
-import { getApiBaseUrl } from "@/lib/env";
+import { getApiBaseUrl, getTenantId } from "@/lib/env";
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -42,14 +42,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const apiUrl = `${API_BASE_URL}/api/event-attendee-attachments/upload${qs ? `?${qs}` : ""}`;
 
     const fetch = (await import("node-fetch")).default;
-    const headers = { ...req.headers, authorization: `Bearer ${token}` };
-    delete headers.host;
-    delete headers.connection;
+    // Only these browser headers go to the service. Others, such as X-Include-Private, must not.
+    const headers: Record<string, string | string[] | undefined> = {
+      'content-type': req.headers['content-type'],
+      'content-length': req.headers['content-length'],
+      accept: req.headers.accept,
+      authorization: `Bearer ${token}`,
+    };
 
     const sanitizedHeaders: Record<string, string> = {};
     for (const [key, value] of Object.entries(headers)) {
       if (Array.isArray(value)) sanitizedHeaders[key] = value.join("; ");
       else if (typeof value === "string") sanitizedHeaders[key] = value;
+    }
+    try {
+      sanitizedHeaders['X-Tenant-ID'] = getTenantId();
+    } catch {
+      /* tenant optional for some upload paths */
     }
 
     const apiRes = await fetch(apiUrl, {

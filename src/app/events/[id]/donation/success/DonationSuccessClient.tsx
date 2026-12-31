@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { fetchWithJwtRetry } from '@/lib/proxyHandler';
 import type { DonationTransactionDTO, EventTicketTransactionDTO } from '@/types';
 import {
   getDonationTransaction,
@@ -195,13 +194,12 @@ export default function DonationSuccessClient({
   // Fetch ticket transaction (for ticketed fundraisers going through donation-checkout)
   async function fetchTicketTransaction(ticketTransactionId: number) {
     try {
-      const response = await fetchWithJwtRetry(
+      const response = await fetch(
         `/api/proxy/event-ticket-transactions/${ticketTransactionId}`,
         {
           method: 'GET',
           cache: 'no-store',
-        },
-        'fetchTicketTransaction'
+        }
       );
 
       if (response.ok) {

@@ -2,7 +2,7 @@ import type { OfficialDocumentCategoryDTO } from '@/types';
 
 /**
  * Used when GET /api/official-document-categories is missing (404) on the backend.
- * Align slugs with `public.official_document_category` seed data (e.g. tenant_demo_002).
+ * Align slugs with `public.official_document_downloads_and_links_category` seed data (e.g. tenant_demo_002).
  * Disable via NEXT_PUBLIC_OFFICIAL_DOCUMENT_CATEGORY_FALLBACK=false
  */
 export const OFFICIAL_DOCUMENT_CATEGORIES_FALLBACK: OfficialDocumentCategoryDTO[] = [

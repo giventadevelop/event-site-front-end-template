@@ -503,7 +503,6 @@ export async function fetchWithJwtRetry(apiUrl: string, options: any = {}, debug
   console.log('[fetchWithJwtRetry] Called with URL:', apiUrl);
   let token = await getCachedApiJwt();
   const tenantId = getTenantId();
-  console.log('[fetchWithJwtRetry] Using JWT:', token);
   console.log('[fetchWithJwtRetry] Using Tenant ID:', tenantId);
   
   // Add timeout to fetch calls (30 seconds default, can be overridden in options)
@@ -525,7 +524,7 @@ export async function fetchWithJwtRetry(apiUrl: string, options: any = {}, debug
     console.log('[fetchWithJwtRetry] Response status:', response.status);
     if (response.status === 401) {
       token = await generateApiJwt();
-      console.log('[fetchWithJwtRetry] Retrying with new JWT:', token);
+      console.log('[fetchWithJwtRetry] Retrying with new JWT');
       // Create new controller for retry
       const retryController = new AbortController();
       const retryTimeoutId = setTimeout(() => retryController.abort(), timeoutMs);

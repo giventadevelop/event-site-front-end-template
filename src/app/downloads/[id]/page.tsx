@@ -21,8 +21,8 @@ export default async function DownloadDetailPage({ params }: DownloadDetailPageP
 
   return (
     <>
-      <SubpageHomeDesignBackground />
-      <main className="min-h-screen py-24 px-4 sm:px-6 lg:px-8 bg-background">
+      <SubpageHomeDesignBackground bodyClass="membership-page-background" />
+      <main className="relative z-[1] mt-32 min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-background">
         <div className="max-w-3xl mx-auto">
           <Link href="/downloads" className="text-primary font-semibold hover:underline text-sm">
             ← Back to downloads

@@ -1,3 +1,5 @@
+'use server';
+
 import { fetchWithJwtRetry } from '@/lib/proxyHandler';
 import { withTenantId } from '@/lib/withTenantId';
 import { getApiBaseUrl } from '@/lib/env';

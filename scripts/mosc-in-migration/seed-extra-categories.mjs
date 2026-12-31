@@ -29,7 +29,7 @@ const client = new pg.Client({
 await client.connect();
 for (const [slug, name, sortOrder] of rows) {
   await client.query(
-    `INSERT INTO official_document_category
+    `INSERT INTO official_document_downloads_and_links_category
       (id, tenant_id, slug, display_name, description, sort_order, is_active, created_at, updated_at)
      VALUES (nextval('sequence_generator'), $1, $2, $3, 'manifest seed', $4, true, now(), now())
      ON CONFLICT (tenant_id, slug) DO NOTHING`,

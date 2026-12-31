@@ -8,25 +8,9 @@ import {
   normalizeEventMediasList,
 } from '@/lib/homepage/homepageApiNormalize';
 import { mediaImageUrl } from '@/lib/homepage/featuredEvents';
+import { isEventLiveNow } from '@/lib/homepage/eventLiveWindow';
 
 const MAX_LIVE_EVENTS_HOMEPAGE = 3;
-
-function toLocalDate(dateValue?: string | null): Date | null {
-  if (!dateValue) return null;
-  const [year, month, day] = dateValue.split('-').map(Number);
-  if (!year || !month || !day) return null;
-  const date = new Date(year, month - 1, day);
-  date.setHours(0, 0, 0, 0);
-  return date;
-}
-
-function isLiveToday(event: EventDetailsDTO, today: Date): boolean {
-  if (event.isActive === false) return false;
-  const start = toLocalDate(event.startDate);
-  if (!start) return false;
-  const end = toLocalDate(event.endDate) ?? start;
-  return start <= today && end >= today;
-}
 
 /**
  * Server-only: events happening today for homepage "Live Events" SSR / later wiring.
@@ -36,8 +20,7 @@ export async function fetchLiveEventsForHomepageServer(): Promise<FeaturedEventW
   try {
     const apiBase = getApiBaseUrl();
     const tenantId = getTenantId();
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const now = new Date();
 
     let eventsResponse = await fetchWithJwtRetry(
       `${apiBase}/api/event-details?tenantId.equals=${encodeURIComponent(tenantId)}&sort=startDate,asc`,
@@ -57,7 +40,7 @@ export async function fetchLiveEventsForHomepageServer(): Promise<FeaturedEventW
     }
 
     const events = normalizeEventDetailsList(await eventsResponse.json());
-    const todayLiveEvents = events.filter((event) => isLiveToday(event, today)).slice(0, MAX_LIVE_EVENTS_HOMEPAGE);
+    const todayLiveEvents = events.filter((event) => isEventLiveNow(event, now)).slice(0, MAX_LIVE_EVENTS_HOMEPAGE);
 
     const liveItems: FeaturedEventWithMedia[] = [];
     for (const event of todayLiveEvents) {

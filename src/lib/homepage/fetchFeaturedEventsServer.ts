@@ -13,6 +13,7 @@ import {
   normalizeEventDetailsList,
   normalizeEventMediasList,
 } from '@/lib/homepage/homepageApiNormalize';
+import { isEventLiveNow } from '@/lib/homepage/eventLiveWindow';
 
 function isEventInNextYear(eventDate: string, today: Date): boolean {
   const oneYearFromNow = new Date();
@@ -64,9 +65,12 @@ export async function fetchFeaturedEventsForHomepageServer(): Promise<FeaturedEv
       (event) => event.startDate && isEventInNextYear(event.startDate, today) && event.isActive !== false
     );
 
-    const featuredCandidates = upcomingEvents.filter(eventIsFeatured);
+    const now = new Date();
+    const featuredCandidates = upcomingEvents.filter(
+      (event) => eventIsFeatured(event) && !isEventLiveNow(event, now)
+    );
     const anyFeaturedActive = events.filter(
-      (event) => event.isActive !== false && eventIsFeatured(event)
+      (event) => event.isActive !== false && eventIsFeatured(event) && !isEventLiveNow(event, now)
     );
 
     // Prefer upcoming featured → any featured (incl. past) → all upcoming (legacy media-flag path)

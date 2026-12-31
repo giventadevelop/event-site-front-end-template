@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HomeSectionRail } from '@/components/HomeSectionRail';
 import { HomeSectionTitle } from '@/components/HomeSectionTitle';
 import Link from 'next/link';
@@ -324,8 +324,22 @@ function UpcomingEventGlassCard({
   );
 }
 
-const UpcomingEventsSection: React.FC = () => {
+const UpcomingEventsSection: React.FC<{
+  /** Homepage de-dupe: hide events already shown in Live or Featured. */
+  excludeEventIds?: Array<number | string>;
+}> = ({ excludeEventIds }) => {
   const [events, setEvents] = useState<EventWithMedia[]>([]);
+  const excludedIds = useMemo(
+    () => new Set((excludeEventIds ?? []).map((id) => String(id))),
+    [excludeEventIds]
+  );
+  const visibleEvents = useMemo(
+    () =>
+      excludedIds.size === 0
+        ? events
+        : events.filter((event) => event.id == null || !excludedIds.has(String(event.id))),
+    [events, excludedIds]
+  );
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
   const [isUpcomingEvents, setIsUpcomingEvents] = useState(true);
@@ -725,7 +739,7 @@ const UpcomingEventsSection: React.FC = () => {
   }
 
   // Handle no events state - return complete section with header
-  if (events.length === 0) {
+  if (visibleEvents.length === 0) {
     return (
       <section className="py-24 bg-green-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -770,7 +784,7 @@ const UpcomingEventsSection: React.FC = () => {
 
         {/* Events grid — two cards per row on large screens; equal-height rows */}
         <div className="mb-8 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-2">
-          {events.map((event, index) => (
+          {visibleEvents.map((event, index) => (
             <UpcomingEventGlassCard
               key={event.id}
               event={event}

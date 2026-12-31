@@ -11,6 +11,7 @@ import {
   MAX_FEATURED_EVENTS_HOMEPAGE,
   type FeaturedEventWithMedia,
 } from '@/lib/homepage/featuredEvents';
+import { isEventLiveNow } from '@/lib/homepage/eventLiveWindow';
 import { EventStripBannerImage } from '@/components/EventStripBannerImage';
 import { HomeSectionRail } from '@/components/HomeSectionRail';
 import { HomeSectionTitle } from '@/components/HomeSectionTitle';
@@ -28,7 +29,9 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
 }) => {
   const [isVisible, setIsVisible] = useState(() => initialFeaturedEvents.length > 0);
   const [displayedEvents, setDisplayedEvents] = useState<FeaturedEventWithMedia[]>(() =>
-    initialFeaturedEvents.slice(0, MAX_FEATURED_EVENTS)
+    initialFeaturedEvents
+      .filter((item) => !isEventLiveNow(item.event))
+      .slice(0, MAX_FEATURED_EVENTS)
   );
   const featuredFetchEnabled = useDeferredFetch(0);
   const { filteredEvents, isLoading } = useFilteredEvents('featured', featuredFetchEnabled);
@@ -42,7 +45,11 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
       if (!raw) return;
       const { data, timestamp } = JSON.parse(raw);
       if (Date.now() - timestamp < CACHE_DURATION_MS && Array.isArray(data) && data.length > 0) {
-        setDisplayedEvents(data.slice(0, MAX_FEATURED_EVENTS));
+        setDisplayedEvents(
+          data
+            .filter((item: FeaturedEventWithMedia) => !isEventLiveNow(item.event))
+            .slice(0, MAX_FEATURED_EVENTS)
+        );
         setIsVisible(true);
       }
     } catch (_) {
@@ -52,9 +59,11 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
 
   // When useFilteredEvents has data: update displayed list, write cache, show immediately (no 300ms delay)
   useEffect(() => {
-    if (isLoading || filteredEvents.length === 0) return;
+    if (isLoading) return;
 
-    const next = filteredEvents.slice(0, MAX_FEATURED_EVENTS);
+    const next = (filteredEvents as FeaturedEventWithMedia[])
+      .filter((item) => !isEventLiveNow(item.event))
+      .slice(0, MAX_FEATURED_EVENTS);
     setDisplayedEvents(next);
     try {
       sessionStorage.setItem(CACHE_KEY, JSON.stringify({ data: next, timestamp: Date.now() }));
@@ -62,10 +71,8 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
       /* ignore */
     }
 
-    if (!isVisible) {
-      setIsVisible(true);
-    }
-  }, [isLoading, filteredEvents, CACHE_KEY, isVisible]);
+    setIsVisible(next.length > 0);
+  }, [isLoading, filteredEvents, CACHE_KEY]);
 
   // Helper to generate Google Calendar URL
   function toGoogleCalendarDate(date: string, time: string) {
@@ -82,8 +89,10 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
     return `${year}${month}${day}T${String(h).padStart(2, '0')}${minute || '00'}00`;
   }
 
+  const visibleFeaturedEvents = displayedEvents.filter((item) => !isEventLiveNow(item.event));
+
   // Don't render if no featured events to show (and not from cache)
-  if (displayedEvents.length === 0) {
+  if (visibleFeaturedEvents.length === 0) {
     return null;
   }
 
@@ -103,7 +112,7 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
 
         {/* Featured Events Strip - max 3 */}
         <div className="featured-events-list">
-          {displayedEvents.map((featuredEvent, index) => (
+          {visibleFeaturedEvents.map((featuredEvent, index) => (
             <div
               key={featuredEvent.event.id}
               className="featured-event-card homepage-glass-card services-glass-card-face group overflow-hidden rounded-2xl border border-slate-200/90 shadow-sm transition-all duration-300 hover:border-emerald-200/60 hover:shadow-lg"

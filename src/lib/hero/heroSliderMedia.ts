@@ -149,12 +149,20 @@ function parseLocalDateOnly(iso: string): Date | null {
   return d;
 }
 
+/** True when the event is inactive. `undefined`/`null` count as active (schema default). */
+function isInactiveEventForHero(event: EventDetailsDTO): boolean {
+  const row = event as EventDetailsDTO & { is_active?: boolean | null };
+  return event.isActive === false || row.is_active === false;
+}
+
 /**
- * True when the linked event is still upcoming or ongoing (not ended).
- * Recurring events use the next occurrence. Inactive events are allowed when
- * media is flagged for the homepage hero — admins opt in via Hero / Home Page Hero checkboxes.
+ * True when the linked event is active and still upcoming or ongoing (not ended).
+ * Recurring events use the next occurrence. Inactive events are excluded even if
+ * media is flagged Hero / Home Page Hero.
  */
 export function isUpcomingEventForHero(event: EventDetailsDTO): boolean {
+  if (isInactiveEventForHero(event)) return false;
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -208,8 +216,8 @@ export const HERO_SLIDER_CAP = 200;
 const HERO_FETCH_PAGE_SIZE = HERO_SLIDER_CAP;
 
 /**
- * Load homepage hero candidates: hero-flagged media for upcoming events only,
- * sorted by displayOrder ascending. Excludes past events and standalone media.
+ * Load homepage hero candidates: hero-flagged media for active upcoming events only,
+ * sorted by displayOrder ascending. Excludes inactive events, past events, and standalone media.
  */
 export async function fetchHomepageHeroMediaList(tenantId: string): Promise<HeroMediaRow[]> {
   const seenIds = new Set<number>();

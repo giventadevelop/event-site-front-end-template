@@ -8,6 +8,7 @@ import type { EventDetailsDTO, EventMediaDTO } from '@/types';
 import { useFilteredEvents } from '@/hooks/useFilteredEvents';
 import { useDeferredFetch } from '@/hooks/usePageReady';
 import { EventStripBannerImage } from '@/components/EventStripBannerImage';
+import { timeZoneAbbr } from '@/lib/eventTimeZone';
 
 interface LiveEventWithMedia {
   event: EventDetailsDTO;
@@ -116,7 +117,11 @@ const LiveEventsSection: React.FC = () => {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
-                          <span className="text-xs font-medium">{liveEvent.event.startTime}</span>
+                          <span className="text-xs font-medium">
+                            {liveEvent.event.startTime}
+                            {liveEvent.event.endTime ? ` – ${liveEvent.event.endTime}` : ''}
+                            {` (${timeZoneAbbr(liveEvent.event.startDate, liveEvent.event.timezone)})`}
+                          </span>
                         </div>
                       )}
 

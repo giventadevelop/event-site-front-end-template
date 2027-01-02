@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EventDetailsDTO, EventMediaDTO } from '@/types';
-import { computeFeaturedEventsFromMedia } from '@/lib/homepage/featuredEvents';
+import { computeFeaturedEventsFromMedia, MAX_LIVE_EVENTS_HOMEPAGE } from '@/lib/homepage/featuredEvents';
 import { isEventLiveNow } from '@/lib/homepage/eventLiveWindow';
 import { collectEventIds, excludeFeaturedByIds } from '@/lib/homepage/homepageEventSlots';
 import { useEventsData } from './useEventsData';
@@ -49,7 +49,7 @@ export const useFilteredEvents = (filterType: 'hero' | 'live' | 'featured', enab
           results.push({ event, media: liveMedia });
         }
       }
-      return results;
+      return results.slice(0, MAX_LIVE_EVENTS_HOMEPAGE);
     }
 
     console.log(`=== ${filterType.toUpperCase()} EVENTS FILTERING ===`);

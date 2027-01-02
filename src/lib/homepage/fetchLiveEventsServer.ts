@@ -7,10 +7,10 @@ import {
   normalizeEventDetailsList,
   normalizeEventMediasList,
 } from '@/lib/homepage/homepageApiNormalize';
-import { mediaImageUrl } from '@/lib/homepage/featuredEvents';
+import { MAX_LIVE_EVENTS_HOMEPAGE, mediaImageUrl } from '@/lib/homepage/featuredEvents';
 import { isEventLiveNow } from '@/lib/homepage/eventLiveWindow';
 
-const MAX_LIVE_EVENTS_HOMEPAGE = 3;
+export { MAX_LIVE_EVENTS_HOMEPAGE };
 
 /**
  * Server-only: events happening today for homepage "Live Events" SSR / later wiring.

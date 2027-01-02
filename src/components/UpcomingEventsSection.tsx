@@ -13,6 +13,7 @@ import { resolveBuyTicketsTarget, resolveRegisterTarget } from '@/lib/eventcube/
 import { getTenantId } from '@/lib/env';
 import { useDeferredFetch } from '@/hooks/usePageReady';
 import { getHomepageCacheKey } from '@/lib/homepageCacheKeys';
+import { timeZoneAbbr } from '@/lib/eventTimeZone';
 
 // Component to handle event image loading errors and hide container when image fails
 function EventImageWithErrorHandling({
@@ -204,7 +205,7 @@ function UpcomingEventGlassCard({
                   </svg>
                 </div>
                 <span className="text-lg font-semibold">
-                  {formatTime(event.startTime)} - {formatTime(event.endTime)}
+                  {formatTime(event.startTime)} - {formatTime(event.endTime)} ({timeZoneAbbr(event.startDate, event.timezone)})
                 </span>
               </div>
               {event.location && (

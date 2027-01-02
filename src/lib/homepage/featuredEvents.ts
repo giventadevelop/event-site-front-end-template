@@ -19,6 +19,9 @@ export interface FeaturedEventWithMedia {
 
 export const MAX_FEATURED_EVENTS_HOMEPAGE = 3;
 
+/** Live event cards on the homepage. Hard cap when several events overlap. */
+export const MAX_LIVE_EVENTS_HOMEPAGE = 2;
+
 type MediaRow = EventMediaDTO & Record<string, unknown>;
 
 function readStringField(row: Record<string, unknown>, ...keys: string[]): string {
